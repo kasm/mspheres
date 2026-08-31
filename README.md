@@ -1,0 +1,1 @@
+this is an example how to use sprites to simulate 3D objects
