@@ -1,0 +1,188 @@
+<head>
+  <style>
+    .co {
+      width: 600px;
+      height: 600px;
+      display: inline-block;
+      // border: 1px solid red;
+
+      //    margin-bottom: 10px;
+
+    }
+
+    canvas {
+      width: 100%;
+      height: 100%;
+    }
+
+    #cont {
+      // overflow: hidden;
+      display: inline-block;
+      position: absolute;
+      top: 0px;
+      left: 0px;
+      pointer-events: none;
+      width: 100%;
+      height: 100%;
+    }
+
+    #cont2 {
+      // overflow: hidden;
+      position: relative;
+      top: 0px;
+      width: 100%;
+      height: 95%;
+    }
+
+    table {
+      //  width: 650px;
+      // height: 100px;
+      margin: 5px;
+      font-size: 12px;
+      //transform: scale(.75);
+    }
+
+    td {
+      margin: 15px;
+      padding: 5px;
+    }
+
+    .mat4 {
+      display: inline-block;
+      //  width: 500px !important;
+      //   height: 200px;
+    }
+
+    img {
+      width: 100%;
+      height: 100%;
+    }
+
+    #warn {
+      position: fixed;
+      left: 0%;
+      top: 30%;
+      font-size: 2em;
+      z-index: 333;
+      color: white;
+      transition: opacity 20s ease-out;
+      pointer-events: none;
+      font-family: Roboto, Arial;
+      text-align: center;
+      width: 80%;
+      padding: 10% 10% 10% 10%;
+
+    }
+    #header {
+      display: flex;
+    }
+    #header > div {
+      
+    }
+    .slidecontainer {
+      width: 255px;
+      flex-basis: 220px;
+      flex-grow: 0;
+      flex-shrink: 0;
+    }
+    #explain {
+      position: absolute; left: 0px; 
+      margin: 10px; 
+      font-size: 14px;
+      max-width: 600px;
+      color: rgb(245, 238, 238);
+      padding: 5px;
+      background-color: rgba(250, 235, 215, .25);
+      pointer-events: none;
+      font-family: Roboto, Arial;
+    }
+    a {
+      color: yellow;
+      pointer-events: all;
+    }
+  </style>
+</head>
+
+<body>
+  <img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAABhW
+lDQ1BJQ0MgcHJvZmlsZQAAKJF9kT1Iw1AUhU9TpSIVhRYRcchQnSyIijhKFYtgobQVWnUweekfNGlIUlwcBd
+eCgz+LVQcXZ10dXAVB8AfEzc1J0UVKvC8ptIjxwuN9nHfP4b37AKFRYarZNQGommWk4jExm1sVA6/wYQCDCC
+EoMVNPpBcz8Kyve+qmuovyLO++P6tPyZsM8InEc0w3LOIN4plNS+e8TxxmJUkhPiceN+iCxI9cl11+41x0WO
+CZYSOTmicOE4vFDpY7mJUMlXiaOKKoGuULWZcVzluc1UqNte7JXxjMaytprtMaQRxLSCAJETJqKKMCC1HaNV
+JMpOg85uEfdvxJcsnkKoORYwFVqJAcP/gf/J6tWZiadJOCMaD7xbY/RoHALtCs2/b3sW03TwD/M3Cltf3VBj
+D7SXq9rUWOgP5t4OK6rcl7wOUOMPSkS4bkSH5aQqEAvJ/RN+WA0C3Qu+bOrXWO0wcgQ7NavgEODoGxImWve7
+y7p3Nu//a05vcDO8tykcHFt/sAAAAGYktHRAD/AP8A/6C9p5MAAAAJcEhZcwAALiMAAC4jAXilP3YAAAAHdE
+lNRQflARAWHSwyO4GDAAAAGXRFWHRDb21tZW50AENyZWF0ZWQgd2l0aCBHSU1QV4EOFwAAAIRJREFUOMvNU7
+sVwCAIBF5aG2dIlf1nsXKGNBmANMaH4geTJtcJHBy+A5kZFC5sBBMco3xuLeJ57EXYh9jth1lBh1zDh1ioIJ
+mckXONWJGe6RZyCzT8MFMDo/TeqvR6dFJO8BF/aOAYR06bmWlZQT2MLH5XNcrKKWBapbpGVOe8cMoAADc9jT
+fbbgEPWwAAAABJRU5ErkJggg==" style='display: none;' />
+  <div id='warn'>Rotate with mouse zoom with wheel</div>
+
+  <div style="width:100%; height: 100%">
+    <div id='gpuInfo' style="display: none;"></div>
+    <div id="debug" style="display: none;"></div>
+    <div id="mats" style="display: none;">
+      <div id="mat0" class="mat4"></div>
+      <div class='mat4'><button id="matCopy">copy => </button></div><br>
+      <div id="mat1" class="mat4"></div>
+      <div class='mat4'><button id="matApply">apply</button></div>
+      <br>
+      <div id="projMat0" class="mat4"></div>
+    </div>
+    <div id = 'header' style="height: 5%">
+      <div style="display:none">canvas size 500x500 <br>element size 16x16</div>
+      <div style="width: 75px; flex-basis: 75px; flex-grow: 0; flex-shrink: 0;"></div>
+      <div class="slidecontainer">
+        elements to display:
+        <input type="range" min="1" max="10" value="4" class="slider" id="myRange">
+        <span id='toDrawId'>100000</span>
+      </div>
+      <div style="display:none;">FPS:<span id='fps'></span></div>
+      <div style="flex-basis: 60%; display: none;">
+        These moving spheres are sprites from 
+        <a href = "spheres88.png">this image</a>, 
+        pre-generated for the performance reason. 
+        They are displayed over Three.JS scene and synced acoordinly 
+        scene's camera and lights
+      </div>
+    </div>
+    <div id="cont2" class="co">
+      <div id="explain" >
+        Here is how it's possible to render millions of spheres:<br>
+        There are 2 scenes here: <br>
+        1. Normal Three.js scene which displays coordinate system and moving white spheres 
+        (light sources), takes user input and 
+        rotates Three.js scene accordingly.<br>
+        2. WebGL scene that displays green moving spheres. All these moving spheres are actually sprites from 
+        <a href="spheres88.png">this file</a>.
+        The second scene tracks changes of the first one and 
+        passes light's coordinats and camera matrix to shader of second scene. 
+        This shader takes 3D positions of spheres as source data and calculates 2D position and size of each sprite and selects a specific sprite number
+         based on sphere 3D position, camera matrix and 
+        3D positions of lights. <br>
+        Second scene is rendered over the first one.
+      </div>
+      <div id='cont' class='co'>
+        <canvas id="glCanvas" width="500" height="500" draggable="true"
+          style='width: 100%;  background: rgba(222, 10, 10, 0);'></canvas>
+      </div>
+    </div>
+    <!--
+  <div id="cont3" class="co">  </div>
+  <div id="cont4" class="co"><img src='spheres2.png'/></div>
+  <div id="cont5" class="co">  </div>
+  -->
+
+  </div>
+  <script src="lib/three134.js"></script>
+  <script src='stats.js'></script>
+  <script src="OrbitControls.js"></script>
+  <script src="obindex.js"></script>
+<!--
+  <script src="lib.js">  </script>
+  <script src="texgen.js">  </script>
+  <script src="webgl_scene.js">  </script>
+  <script src="three_scene.js">
+-->
+  </script>
+</body>
